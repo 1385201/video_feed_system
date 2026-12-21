@@ -1,0 +1,8 @@
+.env
+backend/.run/
+backend/bin/
+*.log
+#.env文件存放重要的环境变量，不能上传到github
+#backend/bin/  这个目录下通常是用 go build -o bin/server 把代码打包成一个可以直接运行的程序，这个不需要放到GitHub
+#backend/.run/  有些工具会在项目里自动建一个 .run/ 隐藏文件夹，这个也不需要
+#日志文件不要推送到github

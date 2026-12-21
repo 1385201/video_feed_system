@@ -1,0 +1,24 @@
+server:
+  port: 8080
+
+database:
+  host: localhost
+  port: 3307
+  user: root
+  password: ""
+  dbname: video_feed_system
+
+redis:
+  host: localhost
+  port: 6379
+  password: ""
+  db: 0
+
+rabbitmq:
+  host: localhost
+  port: 5672
+  username: admin
+  password: ""
+
+jwt:
+  secret: ""
