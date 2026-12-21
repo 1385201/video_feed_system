@@ -46,6 +46,7 @@ type JWTConfig struct {
 	Secret string `mapstructure:"secret"`
 }
 
+// 把项目的配置读出来，组装成一个 *Config 结构体返回
 func Load() (*Config, error) {
 	// 分别尝试当前目录和上一级目录的 .env，避免第一个找不到就提前返回
 	_ = godotenv.Load(".env")
