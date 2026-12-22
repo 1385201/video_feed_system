@@ -5,6 +5,7 @@ import (
 
 	"video_feed_system/internal/config"
 	"video_feed_system/internal/handler"
+	"video_feed_system/internal/model"
 	"video_feed_system/internal/repository"
 	"video_feed_system/internal/service"
 	database "video_feed_system/pkg"
@@ -28,6 +29,9 @@ func main() {
 	defer sqlDB.Close()
 
 	log.Println("MySQL connected!")
+	if err := db.AutoMigrate(&model.User{}, &model.Video{}, &model.Follow{}); err != nil {
+		log.Fatalf("auto migrate: %v", err)
+	}
 	// 3. 从底层往上组装三层（每多一个模块，照着加三行）
 	userRepo := repository.NewUserRepository(db)
 	userSvc := service.NewUserService(userRepo, cfg.JWT.Secret)
