@@ -4,18 +4,22 @@ import (
 	"errors"
 	"video_feed_system/internal/model"
 	"video_feed_system/internal/repository"
+	"video_feed_system/pkg/jwt"
 
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
 
 type AccountService struct {
-	repo *repository.AccountRepository
+	repo      *repository.AccountRepository
+	jwtSecret string
 }
 
-func NewAccountService(repo *repository.AccountRepository) *AccountService {
-	return &AccountService{repo: repo}
+func NewAccountService(repo *repository.AccountRepository, jwtSecret string) *AccountService {
+	return &AccountService{repo: repo, jwtSecret: jwtSecret}
 }
+
+// 注册：参数：用户名，密码；返回值：account+err
 func (svc *AccountService) Register(username, password string) (*model.Account, error) {
 	// 1. 查用户名是否已经被注册
 	_, err := svc.repo.FindByUsername(username)
@@ -45,20 +49,26 @@ func (svc *AccountService) Register(username, password string) (*model.Account, 
 	return account, nil
 }
 
-func (svc *AccountService) Login(username, password string) (*model.Account, error) {
+// 登录：参数：用户名，密码；返回值：account+err
+func (svc *AccountService) Login(username, password string) (*model.Account, string, error) {
 	// 1. 按用户名查账号
 	account, err := svc.repo.FindByUsername(username)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, errors.New("用户名或密码错误")
+			return nil, "", errors.New("用户名或密码错误")
 		}
-		return nil, err
+		return nil, "", err
 	}
 
 	// 2. 用 bcrypt 对比明文密码和库里的哈希值
 	if err := bcrypt.CompareHashAndPassword([]byte(account.PasswordHash), []byte(password)); err != nil {
-		return nil, errors.New("用户名或密码错误")
+		return nil, "", errors.New("用户名或密码错误")
 	}
 
-	return account, nil
+	// 密码验证通过，签发 JWT
+	token, err := jwt.GenerateToken(account.ID, svc.jwtSecret)
+	if err != nil {
+		return nil, "", err
+	}
+	return account, token, nil
 }

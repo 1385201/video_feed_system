@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"video_feed_system/internal/middleware"
 	"video_feed_system/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -55,7 +56,7 @@ func (h *AccountHandler) Login(c *gin.Context) {
 		return
 	}
 
-	account, err := h.svc.Login(req.Username, req.Password)
+	account, token, err := h.svc.Login(req.Username, req.Password)
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": err.Error()})
 		return
@@ -63,6 +64,12 @@ func (h *AccountHandler) Login(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{
 		"message": "登录成功",
+		"token":   token,
 		"account": account,
 	})
+}
+
+func (h *AccountHandler) Me(c *gin.Context) {
+	accountID := c.GetInt64(middleware.AccountIDKey)
+	c.JSON(http.StatusOK, gin.H{"account_id": accountID})
 }

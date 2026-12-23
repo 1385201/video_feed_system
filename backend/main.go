@@ -5,6 +5,7 @@ import (
 
 	"video_feed_system/internal/config"
 	"video_feed_system/internal/handler"
+	"video_feed_system/internal/middleware"
 	"video_feed_system/internal/model"
 	"video_feed_system/internal/repository"
 	"video_feed_system/internal/service"
@@ -34,7 +35,7 @@ func main() {
 	}
 	// 3. 从底层往上组装三层（每多一个模块，照着加三行）
 	AccountRepo := repository.NewAccountRepository(db)
-	AccountSvc := service.NewAccountService(AccountRepo)
+	AccountSvc := service.NewAccountService(AccountRepo, cfg.JWT.Secret)
 	AccountHandler := handler.NewAccountHandler(AccountSvc)
 
 	// 4. 注册路由并启动服务
@@ -43,6 +44,11 @@ func main() {
 	{
 		api.POST("/register", AccountHandler.Register)
 		api.POST("/login", AccountHandler.Login)
+		auth := api.Group("")
+		auth.Use(middleware.Auth(cfg.JWT.Secret))
+		{
+			auth.GET("/me", AccountHandler.Me)
+		}
 
 	}
 
