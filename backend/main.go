@@ -37,17 +37,23 @@ func main() {
 	AccountRepo := repository.NewAccountRepository(db)
 	AccountSvc := service.NewAccountService(AccountRepo, cfg.JWT.Secret)
 	AccountHandler := handler.NewAccountHandler(AccountSvc)
-
+	// 组装 Video 三层（紧跟在 Account 三层下面）
+	videoRepo := repository.NewVideoRepository(db)
+	videoSvc := service.NewVideoService(videoRepo)
+	videoHandler := handler.NewVideoHandler(videoSvc)
 	// 4. 注册路由并启动服务
 	r := gin.Default()
 	api := r.Group("/api/v1")
 	{
 		api.POST("/register", AccountHandler.Register)
 		api.POST("/login", AccountHandler.Login)
+		api.GET("/videos/list", videoHandler.List)
 		auth := api.Group("")
 		auth.Use(middleware.Auth(cfg.JWT.Secret))
 		{
 			auth.GET("/me", AccountHandler.Me)
+			auth.POST("/videos/publish", videoHandler.Publish)
+
 		}
 
 	}

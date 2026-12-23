@@ -16,6 +16,7 @@ func Auth(secret string) gin.HandlerFunc {
 		// 1. 从请求头取 Authorization: Bearer <token>
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
+			//不仅要返回错误响应，还要阻止后续的 Handler 继续执行。
 			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "缺少认证信息"})
 			return
 		}
@@ -34,7 +35,7 @@ func Auth(secret string) gin.HandlerFunc {
 			return
 		}
 
-		// 3. 把解析出来的用户 ID 放进 c 的临时 map（c.Keys["account_id"] = 1），供后面的 Handler 取用
+		// 3. 把解析出来的用户 ID 放进 c 的临时 map里，供后面的 Handler 取用
 		c.Set(AccountIDKey, claims.AccountID)
 		c.Next()
 	}
