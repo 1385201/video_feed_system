@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"net/http"
 	"video_feed_system/internal/service"
 
 	"github.com/gin-gonic/gin"
@@ -13,6 +14,30 @@ type AccountHandler struct {
 func NewAccountHandler(svc *service.AccountService) *AccountHandler {
 	return &AccountHandler{svc: svc}
 }
-func (h *AccountHandler) Register(c *gin.Context) {
 
+type registerReq struct {
+	Username string `json:"username" binding:"required,min=3,max=32"`
+	Password string `json:"password" binding:"required,min=6,max=64"`
+}
+
+func (h *AccountHandler) Register(c *gin.Context) {
+	// 1. 解析并校验前端传来的 JSON
+	var req registerReq
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "参数不合法: " + err.Error()})
+		return
+	}
+
+	// 2. 调用 Service 层执行注册业务
+	account, err := h.svc.Register(req.Username, req.Password)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// 3. 返回成功结果（PasswordHash 带了 json:"-"，不会泄露）
+	c.JSON(http.StatusOK, gin.H{
+		"message": "注册成功",
+		"account": account,
+	})
 }
