@@ -16,9 +16,9 @@ type AccountService struct {
 func NewAccountService(repo *repository.AccountRepository) *AccountService {
 	return &AccountService{repo: repo}
 }
-func (s *AccountService) Register(username, password string) (*model.Account, error) {
+func (svc *AccountService) Register(username, password string) (*model.Account, error) {
 	// 1. 查用户名是否已经被注册
-	_, err := s.repo.FindByUsername(username)
+	_, err := svc.repo.FindByUsername(username)
 	if err == nil {
 		return nil, errors.New("用户名已存在")
 	}
@@ -38,8 +38,26 @@ func (s *AccountService) Register(username, password string) (*model.Account, er
 		PasswordHash: string(hash),
 	}
 	//真正的注册步骤
-	if err := s.repo.Create(account); err != nil {
+	if err := svc.repo.Create(account); err != nil {
 		return nil, err
+	}
+
+	return account, nil
+}
+
+func (svc *AccountService) Login(username, password string) (*model.Account, error) {
+	// 1. 按用户名查账号
+	account, err := svc.repo.FindByUsername(username)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, errors.New("用户名或密码错误")
+		}
+		return nil, err
+	}
+
+	// 2. 用 bcrypt 对比明文密码和库里的哈希值
+	if err := bcrypt.CompareHashAndPassword([]byte(account.PasswordHash), []byte(password)); err != nil {
+		return nil, errors.New("用户名或密码错误")
 	}
 
 	return account, nil

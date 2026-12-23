@@ -42,6 +42,7 @@ func main() {
 	api := r.Group("/api/v1")
 	{
 		api.POST("/register", AccountHandler.Register)
+		api.POST("/login", AccountHandler.Login)
 
 	}
 
