@@ -23,6 +23,7 @@ var (
 	ErrCannotFollowSelf = errors.New("不能关注自己")
 	ErrAlreadyFollowing = errors.New("已经关注过该用户")
 	ErrVloggerNotFound  = errors.New("目标用户不存在")
+	ErrNotFollowing     = repository.ErrNotFollowing // 转发出去给 Handler 用
 )
 
 // Follow：关注博主

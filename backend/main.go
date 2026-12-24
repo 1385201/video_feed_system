@@ -41,6 +41,11 @@ func main() {
 	videoRepo := repository.NewVideoRepository(db)
 	videoSvc := service.NewVideoService(videoRepo)
 	videoHandler := handler.NewVideoHandler(videoSvc)
+
+	followRepo := repository.NewFollowRepository(db)
+	followSvc := service.NewFollowService(followRepo, AccountRepo)
+	followHandler := handler.NewFollowHandler(followSvc)
+
 	// 4. 注册路由并启动服务
 	r := gin.Default()
 	api := r.Group("/api/v1")
@@ -53,6 +58,13 @@ func main() {
 		{
 			auth.GET("/me", AccountHandler.Me)
 			auth.POST("/videos/publish", videoHandler.Publish)
+
+			//follow
+			auth.POST("/follows/:vlogger_id", followHandler.Follow)
+			auth.DELETE("/follows/:vlogger_id", followHandler.UnFollow)
+			auth.GET("/follows/following", followHandler.ListFollowing)
+			auth.GET("/follows/followers", followHandler.ListFollowers)
+			auth.GET("/follows/counts", followHandler.GetCounts)
 
 		}
 

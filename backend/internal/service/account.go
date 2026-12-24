@@ -72,5 +72,3 @@ func (svc *AccountService) Login(username, password string) (*model.Account, str
 	}
 	return account, token, nil
 }
-
-fun (svc *AccountService)FindByID(id int64)(*model.Account)

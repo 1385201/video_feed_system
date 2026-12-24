@@ -35,7 +35,7 @@ func (repo *FollowRepository) Follow(followerID, vloggerID int64) error {
 }
 
 // Unfollow 取消关注
-func (repo *FollowRepository) Unfollow(followerID, vloggerID int64) error {
+func (repo *FollowRepository) UnFollow(followerID, vloggerID int64) error {
 	res := repo.db.Where("follower_id = ? AND vlogger_id = ?", followerID, vloggerID).Delete(&model.Follow{})
 	//出问题
 	if res.Error != nil {
